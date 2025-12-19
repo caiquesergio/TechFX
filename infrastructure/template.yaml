@@ -1,0 +1,57 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Fintech Operations API - idempotent POST /operations
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    MemorySize: 256
+    Tracing: Active
+    Environment:
+      Variables:
+        OPERATIONS_TABLE: !Ref OperationsTable
+        AWS_NODEJS_CONNECTION_REUSE_ENABLED: '1'
+        LOG_LEVEL: info
+        # REGION inherited automatically
+    Policies:
+      - DynamoDBCrudPolicy:
+          TableName: !Ref OperationsTable
+
+Resources:
+  OperationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-operations"
+      BillingMode: PAYPERREQUEST
+      AttributeDefinitions:
+        - AttributeName: external_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: external_id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: false
+
+  OperationsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-operations"
+      Handler: src/handler.lambdaHandler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /operations
+            Method: post
+      Environment:
+        Variables:
+          OPERATIONS_TABLE: !Ref OperationsTable
+
+Outputs:
+  ApiUrl:
+    Description: Invoke URL for POST /operations
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/operations"
+  TableName:
+    Value: !Ref OperationsTable

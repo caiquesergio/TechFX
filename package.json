@@ -1,0 +1,17 @@
+{
+  "name": "fintech-operations",
+  "version": "1.0.0",
+  "description": "Sample operations API with idempotency using AWS DynamoDB.",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "NODE_ENV=local node src/app.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.614.0",
+    "@aws-sdk/lib-dynamodb": "^3.614.0",
+    "@vendia/serverless-express": "^4.10.4",
+    "express": "^4.19.2"
+  }
+}
